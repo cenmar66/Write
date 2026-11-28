@@ -33,18 +33,47 @@ it("one post marks only one document (the newest copy)", () => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
-it("reads the public archive page by page", async () => {
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
+const archivePost = (i: number) => ({ id: i, title: `Post ${i}`, slug: `post-${i}`, post_date: "2026-11-01T00:00:00Z", canonical_url: `https://x.com/p/post-${i}` });
+
+it("reads the archive 12 posts at a time, like Substack's own pages", async () => {
   const calls: string[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
     calls.push(url);
     const offset = Number(new URL(url).searchParams.get("offset"));
-    const page = offset === 0
-      ? Array.from({ length: 50 }, (_, i) => ({ id: i + 1, title: `Post ${i + 1}`, slug: `post-${i + 1}`, post_date: "2026-11-01T00:00:00Z", canonical_url: `https://x.com/p/post-${i + 1}` }))
-      : [{ id: 99, title: "Last one", slug: "last", post_date: "2026-01-01T00:00:00Z" }, { id: 100, title: "", post_date: null }];
-    return new Response(JSON.stringify(page), { status: 200 });
+    if (offset === 0) return json(Array.from({ length: 12 }, (_, i) => archivePost(i + 1)));
+    if (offset === 12) return json([{ id: 99, title: "Last one", slug: "last", post_date: "2026-01-01T00:00:00Z" }, { id: 100, title: "", post_date: null }]);
+    return json([]);
   }));
   const posts = await fetchSubstackPosts("mastery");
-  expect(calls[0]).toContain("https://mastery.substack.com/api/v1/archive?sort=new&offset=0&limit=50");
-  expect(posts).toHaveLength(51);
-  expect(posts[50]).toMatchObject({ id: 99, url: "https://mastery.substack.com/p/last" });
+  expect(calls[0]).toBe("https://mastery.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=12");
+  expect(posts).toHaveLength(13);
+  expect(posts[12]).toMatchObject({ id: 99, url: "https://mastery.substack.com/p/last" });
+});
+
+it("falls back to your profile's posts when the archive refuses", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (url.includes("/api/v1/archive")) return json({ error: "Bad request" }, 400);
+    if (url.startsWith("https://substack.com/api/v1/profile/posts?profile_user_id=42")) return json({ posts: [archivePost(7)] });
+    return json({}, 404);
+  }));
+  expect((await fetchSubstackPosts("mastery", null, "42")).map((p) => p.title)).toEqual(["Post 7"]);
+});
+
+it("falls back to the RSS feed, and explains every failure if all are refused", async () => {
+  const rss = `<?xml version="1.0"?><rss><channel><title>Mastery</title>
+    <item><title><![CDATA[Your Attention Is the New Wealth]]></title><link>https://mastery.substack.com/p/attention</link><pubDate>Tue, 18 Nov 2026 14:00:00 GMT</pubDate></item>
+    <item><title>Rock &amp; Roll</title><link>https://mastery.substack.com/p/rock</link><pubDate>Mon, 10 Nov 2026 09:00:00 GMT</pubDate></item>
+  </channel></rss>`;
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.endsWith("/feed") ? new Response(rss, { status: 200 }) : json({ error: "nope" }, 400))));
+  const posts = await fetchSubstackPosts("mastery", null, "42");
+  expect(posts).toEqual([
+    { id: null, title: "Your Attention Is the New Wealth", url: "https://mastery.substack.com/p/attention", postDate: "2026-11-18T14:00:00.000Z" },
+    { id: null, title: "Rock & Roll", url: "https://mastery.substack.com/p/rock", postDate: "2026-11-10T09:00:00.000Z" },
+  ]);
+  // RSS posts have no id, but still match by title
+  expect(matchPublished([doc("d1", "Your attention is the new wealth")], posts)[0]?.post.url).toBe("https://mastery.substack.com/p/attention");
+
+  vi.stubGlobal("fetch", vi.fn(async () => json({ error: "Invalid request" }, 400)));
+  await expect(fetchSubstackPosts("mastery", null, "42")).rejects.toThrow(/archive \(HTTP 400.*profile's posts \(HTTP 400.*RSS feed \(HTTP 400/);
 });
