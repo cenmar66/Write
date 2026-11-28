@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowUp, Copy, CornerDownLeft, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/docs";
+import { splitError } from "@/lib/stream";
 import { streamFetch } from "@/lib/stream";
 import { BottomPanel } from "./drawer";
 
@@ -30,6 +31,7 @@ export function ChatPanel({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<{ question: string; error: string } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,7 +40,13 @@ export function ChatPanel({
       .select("id,role,content")
       .eq("document_id", documentId)
       .order("created_at")
-      .then(({ data }) => setMessages((data as ChatMessage[]) ?? []));
+      .then(({ data }) => {
+        const rows = (data as ChatMessage[]) ?? [];
+        // Older versions saved error messages as if Claude had said them. Hide and remove those.
+        const stale = rows.filter((m) => m.role === "assistant" && isErrorOnly(m.content));
+        if (stale.length) supabase.from("chat_messages").delete().in("id", stale.map((m) => m.id!)).then(() => {});
+        setMessages(rows.filter((m) => !stale.includes(m)));
+      });
   }, [supabase, documentId]);
 
   useEffect(() => {
@@ -52,23 +60,36 @@ export function ChatPanel({
     if (!content || busy) return;
     setInput("");
     setBusy(true);
+    setFailed(null);
+    const before = messages;
     const history: ChatMessage[] = [...messages, { role: "user", content }];
     setMessages([...history, { role: "assistant", content: "" }]);
-    await supabase.from("chat_messages").insert({ document_id: documentId, role: "user", content });
+    const { data: saved } = await supabase.from("chat_messages").insert({ document_id: documentId, role: "user", content }).select("id").single();
 
     const { title, markdown } = getDocument();
     let reply = "";
+    let error = "";
     try {
       reply = await streamFetch(
         "/api/ai/chat",
-        { title, document: markdown, documentId, messages: history.map(({ role, content }) => ({ role, content })) },
-        (soFar) => setMessages([...history, { role: "assistant", content: soFar }]),
+        { title, document: markdown, documentId, messages: forApi(history) },
+        (soFar) => setMessages([...history, { role: "assistant", content: splitError(soFar).text }]),
       );
     } catch (e) {
-      reply = (e as Error).message;
-      setMessages([...history, { role: "assistant", content: reply }]);
+      error = (e as Error).message || "Couldn’t reach the AI.";
     }
-    if (reply) await supabase.from("chat_messages").insert({ document_id: documentId, role: "assistant", content: reply });
+    const parts = splitError(reply);
+    error ||= parts.error;
+    if (parts.text) {
+      setMessages([...history, { role: "assistant", content: parts.text }]);
+      await supabase.from("chat_messages").insert({ document_id: documentId, role: "assistant", content: parts.text });
+      if (error) setFailed({ question: "", error });
+    } else {
+      // Nothing came back: undo the question so Try again starts clean, and never save the error.
+      if (saved?.id) await supabase.from("chat_messages").delete().eq("id", saved.id);
+      setMessages(before);
+      setFailed({ question: content, error: error || "No reply came back." });
+    }
     setBusy(false);
   }
 
@@ -136,6 +157,20 @@ export function ChatPanel({
               </div>
             ),
           )}
+          {failed && (
+            <div role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+              <p>{failed.error}</p>
+              {failed.question && (
+                <button
+                  onClick={() => send(failed.question)}
+                  disabled={busy}
+                  className="mt-2 rounded-full bg-ink px-3 py-1 text-xs font-medium text-bg disabled:opacity-60"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
         </div>
         </div>
 
@@ -173,4 +208,19 @@ export function ChatPanel({
       </div>
     </BottomPanel>
   );
+}
+
+function isErrorOnly(content: string): boolean {
+  return !splitError(content).text && !!splitError(content).error;
+}
+
+/** Consecutive messages from the same side are joined, so the AI always sees a clean back-and-forth. */
+function forApi(history: ChatMessage[]) {
+  const out: { role: "user" | "assistant"; content: string }[] = [];
+  for (const { role, content } of history) {
+    const last = out[out.length - 1];
+    if (last && last.role === role) last.content += `\n\n${content}`;
+    else out.push({ role, content });
+  }
+  return out;
 }

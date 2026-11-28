@@ -33,7 +33,7 @@ import type { DictationResult } from "@/lib/ai/dictation";
 import { type Brief, briefKey, type Doc, type Version } from "@/lib/docs";
 import { AiText } from "@/lib/editor/ai-text";
 import { KEEP_AUTHORSHIP, WritingModes } from "@/lib/editor/writing-modes";
-import { streamFetch } from "@/lib/stream";
+import { splitError, streamFetch } from "@/lib/stream";
 import { createClient } from "@/lib/supabase/client";
 import { ModelChip } from "../model-picker";
 import { DictationPanel, type DictationPanelHandle } from "../dictation/dictation-panel";
@@ -262,7 +262,13 @@ function LoadedEditor({ doc, supabase, autoDictate }: { doc: Doc; supabase: Supa
       (soFar) => show(soFar),
       abort.signal,
     )
-      .then((final) => {
+      .then((streamed) => {
+        const { text: final, error } = splitError(streamed);
+        if (error) setToast({ message: error });
+        if (!final) {
+          editor.commands.setContent("", { emitUpdate: false });
+          return;
+        }
         show(final, true);
         editor
           .chain()

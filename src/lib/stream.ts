@@ -25,3 +25,10 @@ export async function streamFetch(
   }
   return text;
 }
+
+/** The server ends a stream with "[message]" when the AI fails. */
+export function splitError(reply: string): { text: string; error: string } {
+  const m = reply.match(/(?:^|\n\n)\[([^\]\n]{3,300})\]\s*$/);
+  if (!m) return { text: reply.trim(), error: "" };
+  return { text: reply.slice(0, m.index).trim(), error: m[1] };
+}
