@@ -8,6 +8,7 @@ import {
   Folder,
   Home,
   Inbox,
+  Send,
   Plus,
   Search,
   Settings,
@@ -135,7 +136,8 @@ function SidebarView({ isActive }: { isActive: (href: string) => boolean }) {
           {folders.map((f) => (
             <Item key={f.id} href={`/docs?folder=${f.id}`} label={f.name} Icon={Folder} active={isActive(`/docs?folder=${f.id}`)} />
           ))}
-          <Item href="/docs" label="Drafts" Icon={Inbox} active={isActive("/docs")} />
+          <Item href="/docs?view=drafts" label="Drafts" Icon={Inbox} active={isActive("/docs?view=drafts")} />
+          <Item href="/docs?view=published" label="Published" Icon={Send} active={isActive("/docs?view=published")} />
           <Item href="/docs?view=trash" label="Trash" Icon={Trash2} active={isActive("/docs?view=trash")} />
         </Section>
       </div>

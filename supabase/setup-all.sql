@@ -1,4 +1,4 @@
--- Write.ai: the whole database in one go (updates 0001 to 0016; 0010 is The Daily Canvas, 0011 is PromptSatori, 0012 is InboxSatori, 0013 its background sync, 0015 is PromptSatori connected apps, 0016 PromptSatori budgets and prices).
+-- Write.ai: the whole database in one go (updates 0001 to 0017; 0010 is The Daily Canvas, 0011 is PromptSatori, 0012 is InboxSatori, 0013 its background sync, 0015 is PromptSatori connected apps, 0016 PromptSatori budgets and prices).
 -- Safe to run any number of times: it only adds what's missing and never deletes your data.
 -- Paste all of it into Supabase > SQL Editor > New query, then click Run.
 
@@ -1940,3 +1940,12 @@ do $$ begin
   alter table public.satori_preferences add constraint satori_preferences_prices_check check (jsonb_typeof(model_prices) = 'object' and pg_column_size(model_prices) < 20000);
 exception when duplicate_object then null;
 end $$;
+
+
+-- 0017: published documents ------------------------------------------------------
+
+alter table public.documents add column if not exists published_at timestamptz;
+alter table public.documents add column if not exists published_url text;
+-- The Substack draft/post id: a draft keeps the same id when it's published.
+alter table public.documents add column if not exists substack_post_id bigint;
+create index if not exists documents_published on public.documents (user_id, published_at);

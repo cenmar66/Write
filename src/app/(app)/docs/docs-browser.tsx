@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown, FileText, FolderInput, FolderPlus, Loader2, MoreHorizontal, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { FileDown, FileText, Send, FolderInput, FolderPlus, Loader2, MoreHorizontal, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import { IMPORT_ACCEPT, importFiles } from "@/lib/import-docs";
 import { PlatformBadge } from "@/components/social/platform-badge";
 import type { PlatformId } from "@/lib/social/platforms";
 import { createClient } from "@/lib/supabase/client";
+import { useSubstackAutoCheck } from "@/components/substack-check";
 
 type FolderPost = { id: string; platform: PlatformId; content: string; parts: string[]; status: string; updated_at: string };
 
@@ -20,6 +21,10 @@ export function DocsBrowser() {
   const router = useRouter();
   const params = useSearchParams();
   const trashView = params.get("view") === "trash";
+  const pubView = params.get("view") === "published";
+  const draftsView = params.get("view") === "drafts";
+  const [reloadKey, setReloadKey] = useState(0);
+  useSubstackAutoCheck(useCallback(() => setReloadKey((k) => k + 1), []));
   const folder: string | "all" = params.get("folder") ?? "all";
   const setFolder = (f: string | "all") => router.replace(f === "all" ? "/docs" : `/docs?folder=${f}`);
   const [query, setQuery] = useState("");
@@ -30,32 +35,38 @@ export function DocsBrowser() {
   const foldersChanged = () => window.dispatchEvent(new Event("folders-changed"));
 
   const load = useCallback(async () => {
-    let q = supabase
-      .from("documents")
-      .select("id,title,content_text,folder_id,word_count,updated_at")
-      .order("updated_at", { ascending: false })
-      .limit(200);
-    q = trashView ? q.not("deleted_at", "is", null) : q.is("deleted_at", null);
-    if (folder !== "all" && !trashView) q = q.eq("folder_id", folder);
-    const term = query.trim().replace(/[%,()]/g, " ");
-    if (term) q = q.or(`title.ilike.%${term}%,content_text.ilike.%${term}%`);
+    const base = "id,title,content_text,folder_id,word_count,updated_at";
+    const build = (cols: string, withPublished: boolean) => {
+      let q = supabase.from("documents").select(cols).order("updated_at", { ascending: false }).limit(200);
+      q = trashView ? q.not("deleted_at", "is", null) : q.is("deleted_at", null);
+      if (folder !== "all" && !trashView) q = q.eq("folder_id", folder);
+      if (withPublished && pubView) q = q.not("published_at", "is", null);
+      if (withPublished && draftsView) q = q.is("published_at", null);
+      const term = query.trim().replace(/[%,()]/g, " ");
+      if (term) q = q.or(`title.ilike.%${term}%,content_text.ilike.%${term}%`);
+      return q;
+    };
+    // Before migration 0017 there are no published columns: show everything as drafts.
+    const docsQuery = build(`${base},published_at,published_url`, true).then(async (r) =>
+      r.error ? (pubView ? { data: [] } : await build(base, false)) : r,
+    );
     const inFolder = folder !== "all" && !trashView;
     const [{ data: d }, { data: f }, { data: p }] = await Promise.all([
-      q,
+      docsQuery,
       supabase.from("folders").select("id,name").order("name"),
       inFolder
         ? supabase.from("posts").select("id,platform,content,parts,status,updated_at").eq("folder_id", folder).order("updated_at", { ascending: false }).limit(100)
         : Promise.resolve({ data: [] }),
     ]);
-    setDocs(d ?? []);
+    setDocs(((d ?? []) as unknown as DocSummary[]));
     setFolders(f ?? []);
     setFolderPosts((p as FolderPost[]) ?? []);
-  }, [supabase, folder, query, trashView]);
+  }, [supabase, folder, query, trashView, pubView, draftsView]);
 
   useEffect(() => {
     const t = setTimeout(load, query ? 250 : 0);
     return () => clearTimeout(t);
-  }, [load, query]);
+  }, [load, query, reloadKey]);
 
   async function newFolder() {
     const name = prompt("Folder name")?.trim();
@@ -128,8 +139,15 @@ export function DocsBrowser() {
     <div className="animate-rise">
       <header className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl tracking-tight sm:text-5xl">{trashView ? "Trash" : folder !== "all" ? (folderName(folder) ?? "Folder") : "Documents"}</h1>
-          <p className="mt-1 text-muted">{trashView ? "Deleted documents wait here until you empty the trash." : "Everything you’ve written, in one place."}</p>
+          <h1 className="font-display text-4xl tracking-tight sm:text-5xl">{trashView ? "Trash" : folder !== "all" ? (folderName(folder) ?? "Folder") : pubView ? "Published" : draftsView ? "Drafts" : "Documents"}</h1>
+          <p className="mt-1 text-muted">{trashView
+              ? "Deleted documents wait here until you empty the trash."
+              : pubView
+                ? "Live on Substack, or marked published by you. Write.ai checks Substack for you."
+                : draftsView
+                  ? "Everything you haven’t published yet."
+                  : "Everything you’ve written, in one place."}
+          </p>
           {!trashView && (
             <p className="mt-1 text-sm text-muted">
               Looking for social posts? They’re in{" "}
@@ -246,6 +264,11 @@ export function DocsBrowser() {
                 <span>{timeAgo(d.updated_at)}</span>
                 <span>·</span>
                 <span>{d.word_count} words</span>
+                {d.published_at && (
+                  <span className="flex items-center gap-1 rounded-full bg-surface-strong px-2 py-0.5 text-ink">
+                    <Send size={11} /> Published
+                  </span>
+                )}
                 {folderName(d.folder_id) && (
                   <span className="ml-auto truncate rounded-full bg-surface-strong px-2 py-0.5">
                     {folderName(d.folder_id)}

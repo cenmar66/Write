@@ -1,16 +1,17 @@
 "use client";
 
-import { ArrowUp, FileDown, FilePlus, FileText, Loader2, Mic, Paperclip, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, FileDown, FilePlus, FileText, Loader2, Mic, Paperclip, Plus, RefreshCw, Search, Send, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DictationPanel } from "@/components/dictation/dictation-panel";
 import { StyleSelect } from "@/components/style-select";
+import { checkSubstack, useSubstackAutoCheck } from "@/components/substack-check";
 import { type Brief, briefKey } from "@/lib/docs";
 import { IMPORT_ACCEPT, importFiles, readFileText } from "@/lib/import-docs";
 import { createClient } from "@/lib/supabase/client";
 
-type Draft = { id: string; title: string; content_text: string; updated_at: string };
+type Draft = { id: string; title: string; content_text: string; updated_at: string; published_at?: string | null; published_url?: string | null };
 type Attachment = { name: string; text: string };
 
 const DAY = 86_400_000;
@@ -44,21 +45,40 @@ export function HomeScreen() {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const [now, setNow] = useState(0);
+  const [view, setView] = useState<"drafts" | "published">("drafts");
+  const [checking, setChecking] = useState(false);
+  const [checkNote, setCheckNote] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const attachInput = useRef<HTMLInputElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
-    let q = supabase
-      .from("documents")
-      .select("id,title,content_text,updated_at")
-      .is("deleted_at", null)
-      .order("updated_at", { ascending: false })
-      .limit(60);
     const term = query.trim().replace(/[%,()]/g, " ");
-    if (term) q = q.or(`title.ilike.%${term}%,content_text.ilike.%${term}%`);
-    const { data } = await q;
-    return (data as Draft[]) ?? [];
+    const run = (cols: string) => {
+      let q = supabase.from("documents").select(cols).is("deleted_at", null).order("updated_at", { ascending: false }).limit(200);
+      if (term) q = q.or(`title.ilike.%${term}%,content_text.ilike.%${term}%`);
+      return q;
+    };
+    const base = "id,title,content_text,updated_at";
+    const first = await run(`${base},published_at,published_url`);
+    // Before migration 0017 there are no published columns: everything is a draft.
+    const { data } = first.error ? await run(base) : first;
+    return (data ?? []) as unknown as Draft[];
   }, [supabase, query]);
+
+  useSubstackAutoCheck(useCallback(() => setReloadKey((k) => k + 1), []));
+
+  async function runCheck() {
+    setChecking(true);
+    setCheckNote(null);
+    const r = await checkSubstack();
+    setChecking(false);
+    if (r.status === "ok") {
+      setCheckNote(r.marked.length ? `Marked ${r.marked.length} as published: ${r.marked.map((m) => m.title).join(", ")}` : `Checked ${r.checked} Substack posts. Nothing new to mark.`);
+      if (r.marked.length) setReloadKey((k) => k + 1);
+    } else if (r.status === "not_connected") setCheckNote("Connect Substack in Settings to check it automatically.");
+    else setCheckNote(r.error);
+  }
 
   useEffect(() => {
     const t = setTimeout(
@@ -70,7 +90,8 @@ export function HomeScreen() {
       query ? 250 : 0,
     );
     return () => clearTimeout(t);
-  }, [load, query]);
+    // reloadKey: reload after Substack marks something published
+  }, [load, query, reloadKey]);
 
   async function createDoc(extra: Record<string, unknown> = {}) {
     const { data, error } = await supabase.from("documents").insert(extra).select("id").single();
@@ -141,7 +162,9 @@ export function HomeScreen() {
     await supabase.from("documents").update({ deleted_at: new Date().toISOString() }).eq("id", id);
   }
 
-  const groups = drafts ? groupDrafts(drafts, now) : [];
+  const unpublished = drafts?.filter((d) => !d.published_at) ?? null;
+  const published = drafts?.filter((d) => d.published_at).sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? "")) ?? null;
+  const groups = unpublished ? groupDrafts(unpublished.slice(0, 60), now) : [];
 
   return (
     <div className="mx-auto max-w-3xl pb-10">
@@ -248,7 +271,20 @@ export function HomeScreen() {
             </label>
           ) : (
             <>
-              <h2 className="text-lg font-semibold tracking-tight">Drafts</h2>
+              <div className="flex items-center gap-4" role="tablist">
+                {(["drafts", "published"] as const).map((v) => (
+                  <button
+                    key={v}
+                    role="tab"
+                    aria-selected={view === v}
+                    onClick={() => setView(v)}
+                    className={`text-lg tracking-tight capitalize transition ${view === v ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
+                  >
+                    {v}
+                    {v === "published" && published?.length ? <span className="ml-1 text-sm font-normal text-muted">{published.length}</span> : null}
+                  </button>
+                ))}
+              </div>
               <button onClick={() => setSearching(true)} aria-label="Search drafts" className="rounded-full p-2 text-muted hover:bg-surface-strong hover:text-ink">
                 <Search size={18} />
               </button>
@@ -263,10 +299,49 @@ export function HomeScreen() {
             ))}
           </div>
         )}
-        {drafts?.length === 0 && (
+        {view === "drafts" && unpublished?.length === 0 && (
           <p className="mt-8 text-center text-muted">{query ? "Nothing matches that." : "Your drafts will show up here."}</p>
         )}
-        {groups.map((g) => (
+        {view === "published" && published && (
+          <div className="mt-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+              <span>Published on Substack or marked published by you.</span>
+              <button onClick={runCheck} disabled={checking} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 ring-1 ring-line hover:bg-surface-strong hover:text-ink disabled:opacity-60">
+                <RefreshCw size={14} className={checking ? "animate-spin" : ""} /> {checking ? "Checking…" : "Check Substack"}
+              </button>
+            </div>
+            {checkNote && <p className="mt-2 text-sm text-muted">{checkNote}</p>}
+            {published.length === 0 && <p className="mt-8 text-center text-muted">{query ? "Nothing matches that." : "Nothing published yet."}</p>}
+            <ul className="mt-3 space-y-2">
+              {published.map((d) => (
+                <li key={d.id} className="relative">
+                  <Link
+                    href={`/docs/${d.id}`}
+                    className="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 pr-14 text-[15px] transition hover:bg-surface-strong/60"
+                  >
+                    <Send size={16} className="shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1 truncate">{d.title || d.content_text.slice(0, 80) || "Untitled"}</span>
+                    <span className="shrink-0 text-sm text-muted">
+                      Published {new Date(d.published_at!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </span>
+                  </Link>
+                  {d.published_url && (
+                    <a
+                      href={d.published_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open the published post"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-2 text-muted hover:bg-bg hover:text-ink"
+                    >
+                      <ArrowUpRight size={16} />
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {view === "drafts" && groups.map((g) => (
           <div key={g.label} className="mt-6">
             <h3 className="text-sm font-medium">{g.label}</h3>
             <ul className="mt-2 space-y-2">
@@ -295,7 +370,7 @@ export function HomeScreen() {
             </ul>
           </div>
         ))}
-        {drafts && drafts.length >= 60 && (
+        {view === "drafts" && unpublished && unpublished.length > 60 && (
           <Link href="/docs" className="mt-4 block text-center text-sm text-accent hover:underline">
             See all documents
           </Link>

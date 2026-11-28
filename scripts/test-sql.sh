@@ -36,3 +36,7 @@ APSQL=(psql -X -q -h "$DIR" -p "$PORT" -U postgres -d analytics_test -v ON_ERROR
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0016_satori_costs.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0016_satori_costs.sql"   # must be re-runnable
 "${PSQL[@]}" -f "$ROOT/supabase/tests/satori-costs.test.sql"
+# Published documents (0017), on the same Write.ai test database.
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0017_document_published.sql"
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0017_document_published.sql" 2>/dev/null  # must be re-runnable
+"${APSQL[@]}" -f "$ROOT/supabase/tests/published.test.sql"

@@ -9,9 +9,11 @@ export type DocSummary = {
   folder_id: string | null;
   word_count: number;
   updated_at: string;
+  published_at?: string | null;
+  published_url?: string | null;
 };
 
-export type Doc = DocSummary & { content: JSONContent; style_id?: string | null };
+export type Doc = DocSummary & { content: JSONContent; style_id?: string | null; published_at?: string | null; published_url?: string | null };
 
 /** Where the home screen leaves a brief for the editor to draft from. */
 export const briefKey = (id: string) => `write.brief.${id}`;

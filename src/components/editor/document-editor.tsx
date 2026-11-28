@@ -19,6 +19,8 @@ import {
   Megaphone,
   MessageCircle,
   ScanSearch,
+  Send,
+  Undo2,
   Newspaper,
   Mic,
   Sparkles,
@@ -471,6 +473,24 @@ function LoadedEditor({ doc, supabase, autoDictate }: { doc: Doc; supabase: Supa
   const exportRef = useDismiss<HTMLDivElement>(exportOpen, () => setExportOpen(false));
   const [view, updateView] = useWritingView(editor);
   const [slopOpen, setSlopOpen] = useState(false);
+  const [published, setPublished] = useState<{ at: string; url: string | null } | null>(
+    doc.published_at ? { at: doc.published_at, url: doc.published_url ?? null } : null,
+  );
+
+  async function setPublishedState(on: boolean) {
+    setExportOpen(false);
+    const at = on ? new Date().toISOString() : null;
+    const { error } = await supabase
+      .from("documents")
+      .update(on ? { published_at: at } : { published_at: null, published_url: null })
+      .eq("id", doc.id);
+    if (error) {
+      setToast({ message: /published_at/.test(error.message) ? "Run the latest database update first (0017)." : `Couldn’t update: ${error.message}` });
+      return;
+    }
+    setPublished(on ? { at: at!, url: null } : null);
+    setToast({ message: on ? "Marked as published. It’s in Home → Published now." : "Moved back to drafts." });
+  }
   useQuietChrome(view.quiet);
   const stats = useDocStats(editor, doc.word_count);
   const shortcut = isMac() ? "⌘J" : "Ctrl+J";
@@ -483,6 +503,22 @@ function LoadedEditor({ doc, supabase, autoDictate }: { doc: Doc; supabase: Supa
           <ArrowLeft size={20} />
         </Link>
         <SaveBadge status={status} />
+        {published &&
+          (published.url ? (
+            <a
+              href={published.url}
+              target="_blank"
+              rel="noreferrer"
+              title="Open the published post"
+              className="ml-1 flex items-center gap-1 rounded-full bg-surface-strong px-2.5 py-1 text-xs text-ink hover:bg-line"
+            >
+              <Send size={12} /> <span className="max-sm:sr-only">Published</span>
+            </a>
+          ) : (
+            <span className="ml-1 flex items-center gap-1 rounded-full bg-surface-strong px-2.5 py-1 text-xs">
+              <Send size={12} /> <span className="max-sm:sr-only">Published</span>
+            </span>
+          ))}
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <IconButton
             label="Slop check"
@@ -523,6 +559,15 @@ function LoadedEditor({ doc, supabase, autoDictate }: { doc: Doc; supabase: Supa
                   <ExportItem icon={<ClipboardCopy size={16} />} onClick={() => runExport("linkedin")}>
                     Copy for LinkedIn article
                   </ExportItem>
+                  {published ? (
+                    <ExportItem icon={<Undo2 size={16} />} onClick={() => setPublishedState(false)}>
+                      Move back to drafts
+                    </ExportItem>
+                  ) : (
+                    <ExportItem icon={<Send size={16} />} onClick={() => setPublishedState(true)}>
+                      Mark as published
+                    </ExportItem>
+                  )}
                   <div className="my-1 h-px bg-line" />
                   <ExportItem icon={<FileType size={16} />} onClick={() => runExport("docx")}>
                     Word (.docx)

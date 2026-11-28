@@ -1,5 +1,6 @@
 import { syncAnalytics } from "@/lib/analytics/sync";
 import { ANALYTICS_PLATFORMS } from "@/lib/analytics/sources";
+import { syncSubstackPublished } from "@/lib/publish/substack-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
@@ -20,5 +21,9 @@ export async function GET(request: Request) {
   const users = [...new Set((data ?? []).map((r) => r.user_id as string))];
   const results = [];
   for (const userId of users) results.push({ userId, results: await syncAnalytics(supabase, userId) });
-  return Response.json({ users: users.length, results });
+  // Also mark documents that went live on Substack as published.
+  const { data: subs } = await supabase.from("connected_accounts").select("user_id").eq("platform", "substack");
+  const substack = [];
+  for (const { user_id } of subs ?? []) substack.push({ userId: user_id, ...(await syncSubstackPublished(supabase, user_id as string)) });
+  return Response.json({ users: users.length, results, substack });
 }

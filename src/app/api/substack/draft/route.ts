@@ -24,6 +24,8 @@ export async function POST(request: Request) {
       description: description?.trim() ?? "",
       body: doc.content as JSONContent,
     });
+    // Remember the draft's id: it keeps it once published, which is how we spot it later.
+    await auth.supabase.from("documents").update({ substack_post_id: draft.id }).eq("id", documentId ?? "");
     return Response.json(draft);
   } catch (error) {
     const reconnect = error instanceof ReconnectError;
