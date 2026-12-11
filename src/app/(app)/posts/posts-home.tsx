@@ -522,7 +522,14 @@ function PackMaker({ onSaved }: { onSaved: () => Promise<void> }) {
     setBusy("save");
     const { error } = await supabase.from("prompt_packs").insert(draft);
     setBusy(null);
-    if (error) return setError("Couldn't save the pack. Has the 0009 database update been run?");
+    if (error) {
+      const missing = /prompt_packs|does not exist|schema cache/i.test(error.message);
+      return setError(
+        missing
+          ? "Couldn't save the pack: the packs table isn't in your database yet. Run supabase/migrations/0009_prompt_packs.sql in Supabase's SQL Editor, then try again."
+          : `Couldn't save the pack: ${error.message}`,
+      );
+    }
     setDraft(null);
     setTheme("");
     await onSaved();
