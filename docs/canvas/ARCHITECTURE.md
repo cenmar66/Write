@@ -4,7 +4,7 @@
 
 | Choice | Why |
 |---|---|
-| Lives inside Write.ai at `/canvas` | Reuses the existing owner-only sign-in, Supabase project and Vercel deploy. Own layout, manifest, icons and `canvas_*` tables keep it separate. |
+| Lives inside WriteSatori at `/canvas` | Reuses the existing owner-only sign-in, Supabase project and Vercel deploy. Own layout, manifest, icons and `canvas_*` tables keep it separate. |
 | Next.js 16 App Router, TypeScript strict, Tailwind v4 | Already the project's stack. |
 | No shadcn/ui | The existing codebase doesn't use it. Dialogs use the native `<dialog>` (focus trap, Escape, top layer) and all controls are plain accessible HTML. |
 | Hand-made SVG charts (no Recharts) | Five small chart types; avoids ~100 KB of dependencies. |
@@ -70,4 +70,4 @@ Each section has a transparent `<canvas>`. In Pencil Mode, `pointerType === "pen
 
 ## Security model (summary)
 
-Owner-only sign-in (Write.ai's proxy), RLS on every `canvas_*` table, Google tokens AES-GCM encrypted server-side and never sent to the browser. See [SECURITY.md](SECURITY.md).
+Owner-only sign-in (WriteSatori's proxy), RLS on every `canvas_*` table, Google tokens AES-GCM encrypted server-side and never sent to the browser. See [SECURITY.md](SECURITY.md).

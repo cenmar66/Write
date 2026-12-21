@@ -27,7 +27,7 @@ None of these have been tested against live Google accounts from the build envir
    Authorised redirect URIs:
    - `https://YOUR-DOMAIN/api/canvas/google/callback`
    - `http://localhost:3000/api/canvas/google/callback` (local development)
-5. Copy the client ID and secret into Vercel → Project → Settings → Environment Variables as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. `ENCRYPTION_KEY` must already be set (Write.ai uses it too). Redeploy.
+5. Copy the client ID and secret into Vercel → Project → Settings → Environment Variables as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. `ENCRYPTION_KEY` must already be set (WriteSatori uses it too). Redeploy.
 6. In the planner: Settings → Integrations → **Connect Google Calendar**, then pick calendars. For the bridge, **Allow Google Tasks access**, then choose or create a list.
 
 ## Google Calendar

@@ -7,7 +7,7 @@ test("promptsatori.com serves PromptSatori at clean addresses", async ({ request
   expect(home.status()).toBe(200);
   const html = await home.text();
   expect(html).toContain("PromptSatori");
-  expect(html).not.toContain("Write.ai</title>");
+  expect(html).not.toContain("WriteSatori</title>");
   const lib = await request.get("/library", { headers, maxRedirects: 0 });
   expect(lib.status()).toBe(200);
   expect(await lib.text()).toContain("My Library");
@@ -15,7 +15,7 @@ test("promptsatori.com serves PromptSatori at clean addresses", async ({ request
   expect(api.ok()).toBeTruthy();
 });
 
-test("promptsatori.com serves PromptSatori's icons, Write.ai keeps its own", async ({ request }) => {
+test("promptsatori.com serves PromptSatori's icons, WriteSatori keeps its own", async ({ request }) => {
   const satori = { host: "promptsatori.com" };
   const fav = await request.get("/favicon.ico", { headers: satori });
   expect(fav.headers()["content-type"]).toContain("image/png");

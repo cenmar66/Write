@@ -1,6 +1,6 @@
 # Deployment
 
-The Daily Canvas ships with Write.ai: same Vercel project, same Supabase project. No new services are required for the core planner.
+The Daily Canvas ships with WriteSatori: same Vercel project, same Supabase project. No new services are required for the core planner.
 
 ## 1. Database (Supabase)
 
@@ -28,11 +28,11 @@ After deploying, visit `https://YOUR-DOMAIN/canvas`, sign in, and run the manual
 - **Mac (Safari, macOS Sonoma or later)**: File → **Add to Dock**.
 - **Mac (Chrome/Edge)**: the install icon at the right of the address bar.
 
-The installed app is scoped to `/canvas`, separate from the Write.ai app icon. Open it once while online on each device so the offline copy is stored.
+The installed app is scoped to `/canvas`, separate from the WriteSatori app icon. Open it once while online on each device so the offline copy is stored.
 
 ## Your own domain
 
-`cenmar.org` and `www.cenmar.org` open straight to the planner (the home page redirects to `/canvas`; every other path, like `/docs` or `/posts`, is Write.ai as usual). To change which domains do this, set `PLANNER_HOSTS` in Vercel, e.g. `cenmar.org,www.cenmar.org`.
+`cenmar.org` and `www.cenmar.org` open straight to the planner (the home page redirects to `/canvas`; every other path, like `/docs` or `/posts`, is WriteSatori as usual). To change which domains do this, set `PLANNER_HOSTS` in Vercel, e.g. `cenmar.org,www.cenmar.org`.
 
 Setup: Vercel → project → Settings → Domains → add `cenmar.org` (and `www`), set the DNS records Vercel shows at your registrar, then in Supabase → Authentication → URL Configuration set Site URL `https://cenmar.org` and add `https://cenmar.org/**` to Redirect URLs.
 

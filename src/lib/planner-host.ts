@@ -1,4 +1,4 @@
-// Domains whose home page is The Daily Canvas instead of Write.ai (comma-separated,
+// Domains whose home page is The Daily Canvas instead of WriteSatori (comma-separated,
 // override with PLANNER_HOSTS in Vercel). Every other path works as usual on them.
 const PLANNER_HOSTS = (process.env.PLANNER_HOSTS ?? "cenmar.org,www.cenmar.org")
   .split(",")

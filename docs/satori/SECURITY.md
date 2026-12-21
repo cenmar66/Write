@@ -4,7 +4,7 @@
 |---|---|
 | API keys server-side | Providers read keys from server env only; `/api/satori/status` reports "configured" booleans and model ids, never keys (e2e-tested). No `NEXT_PUBLIC_` secret variables. |
 | No service-role key in the browser | PromptSatori never uses `SUPABASE_SECRET_KEY`; all queries run as the signed-in user under RLS. |
-| Authentication | Write.ai's Supabase login and single-owner lock (`ALLOWED_EMAIL`), enforced in `proxy.ts` and again in every `/api/satori` route (`satoriContext`). |
+| Authentication | WriteSatori's Supabase login and single-owner lock (`ALLOWED_EMAIL`), enforced in `proxy.ts` and again in every `/api/satori` route (`satoriContext`). |
 | Ownership boundaries | RLS on every table + explicit `user_id` filters in queries + policy checks that referenced rows (collections, prompts, tags, profiles, generations, versions) belong to the caller. SQL tests prove another user can't read, edit, attach to, or delete your rows, or grant themselves credits. |
 | Input validation | Zod schemas for every request body; 200 KB body cap (5 MB for imports); request text ≤ 8,000 chars, prompts ≤ 30,000; import files validated field by field with unknown values coerced to safe defaults. |
 | Untrusted text / prompt injection | User text, pasted prompts, imports and templates are wrapped in `<satori_…>` data blocks; delimiter look-alikes are defanged; every meta-prompt states block contents are data and must not change behaviour or reveal instructions. Structured output + schema validation means injected text can't change the response format. Suspicious phrases trigger a visible warning (they're treated as content, not blocked). The live evaluation includes an injection case. |

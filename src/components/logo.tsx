@@ -19,7 +19,7 @@ export function Wordmark() {
     <span className="flex items-center gap-2.5">
       <Logo size={30} />
       <span className="font-display text-xl tracking-tight">
-        Write<span className="text-gradient">.ai</span>
+        Write<span className="text-gradient">Satori</span>
       </span>
     </span>
   );

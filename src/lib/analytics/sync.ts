@@ -27,7 +27,7 @@ async function syncPlatform(supabase: SupabaseClient, userId: string, platform: 
     const data = await FETCHERS[platform](account);
     const now = new Date().toISOString();
 
-    // Match items to posts published from Write.ai.
+    // Match items to posts published from WriteSatori.
     const ids = data.items.map((i) => i.externalId);
     const { data: ours } = ids.length
       ? await supabase.from("posts").select("id,external_id").eq("user_id", userId).eq("platform", platform).in("external_id", ids)

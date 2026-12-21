@@ -49,9 +49,9 @@ Updated 2026-10-31. Branch `claude/relaxed-johnson-xv606m`.
 - The Analyzer's AI scores and Lab's AI ratings are opinions from a model; the quick check is simple text rules. None of them measure real-world performance.
 - Library search uses `ILIKE` (fine for personal libraries; a full-text index exists for later use).
 - Version comparison is word-level; very large prompts fall back to line-level.
-- Voice fallback for browsers without speech recognition uses Write.ai's Deepgram route and needs `DEEPGRAM_API_KEY`.
+- Voice fallback for browsers without speech recognition uses WriteSatori's Deepgram route and needs `DEEPGRAM_API_KEY`.
 - The service worker caches the app shell; generating still needs a connection (drafts are kept locally until you're back online).
-- PromptSatori inherits Write.ai's single-owner login. Multi-user sign-up would need Write.ai's lock relaxed; RLS is already per-user.
+- PromptSatori inherits WriteSatori's single-owner login. Multi-user sign-up would need WriteSatori's lock relaxed; RLS is already per-user.
 - Collections are flat (no nesting); bulk actions in the library are limited to export.
 
 ## Suggested next steps

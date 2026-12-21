@@ -21,7 +21,7 @@ PSQL=(psql -X -q -h "$DIR" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0011_promptsatori.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0011_promptsatori.sql"  # must be re-runnable
 "${PSQL[@]}" -f "$ROOT/supabase/tests/satori.test.sql"
-# Post folders + social analytics (0014), on a fresh database with the Write.ai tables it builds on.
+# Post folders + social analytics (0014), on a fresh database with the WriteSatori tables it builds on.
 "${PSQL[@]}" -c "create database analytics_test" >/dev/null
 APSQL=(psql -X -q -h "$DIR" -p "$PORT" -U postgres -d analytics_test -v ON_ERROR_STOP=1)
 "${APSQL[@]}" -f "$ROOT/supabase/tests/supabase-shim.sql"
@@ -36,7 +36,7 @@ APSQL=(psql -X -q -h "$DIR" -p "$PORT" -U postgres -d analytics_test -v ON_ERROR
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0016_satori_costs.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0016_satori_costs.sql"   # must be re-runnable
 "${PSQL[@]}" -f "$ROOT/supabase/tests/satori-costs.test.sql"
-# Published documents (0017), on the same Write.ai test database.
+# Published documents (0017), on the same WriteSatori test database.
 "${APSQL[@]}" -f "$ROOT/supabase/migrations/0017_document_published.sql"
 "${APSQL[@]}" -f "$ROOT/supabase/migrations/0017_document_published.sql" 2>/dev/null  # must be re-runnable
 "${APSQL[@]}" -f "$ROOT/supabase/tests/published.test.sql"

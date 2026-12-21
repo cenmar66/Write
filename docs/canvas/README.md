@@ -1,6 +1,6 @@
 # The Daily Canvas
 
-A calm, voice-enabled daily planner modelled on a two-page paper planner (the Bloom Daily Planners Pocket Pad). It lives inside this Write.ai project at **`/canvas`**, with its own look, its own installable app, and its own database tables. It shares Write.ai's sign-in, Supabase project and Vercel deployment, so there is nothing new to host.
+A calm, voice-enabled daily planner modelled on a two-page paper planner (the Bloom Daily Planners Pocket Pad). It lives inside this WriteSatori project at **`/canvas`**, with its own look, its own installable app, and its own database tables. It shares WriteSatori's sign-in, Supabase project and Vercel deployment, so there is nothing new to host.
 
 | Doc | What's in it |
 |---|---|

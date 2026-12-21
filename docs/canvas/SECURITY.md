@@ -2,7 +2,7 @@
 
 ## Access
 
-- **Sign-in**: Write.ai's Supabase Auth with the owner-only lock (database trigger, proxy check, page check). `/canvas` and `/api/canvas/*` require the session; the planner's manifest is the only public `/canvas` URL.
+- **Sign-in**: WriteSatori's Supabase Auth with the owner-only lock (database trigger, proxy check, page check). `/canvas` and `/api/canvas/*` require the session; the planner's manifest is the only public `/canvas` URL.
 - **Row-level security** on every `canvas_*` table: `user_id = auth.uid()` for reads and writes. The ledger has no update policy (append-only). Tested with two accounts in `npm run test:sql`.
 - **Sync function** `canvas_push` runs as the caller (`security invoker`), only touches an allow-list of tables, ignores unknown columns, quotes identifiers, and caps batches at 500.
 - **Account separation on devices**: each signed-in account gets its own IndexedDB database.
@@ -31,7 +31,7 @@
 ## Export and deletion
 
 - Settings → Your data → JSON (everything, including history) and CSVs.
-- Settings → Your data → Delete all Daily Canvas data: calls `canvas_delete_my_data()` (all `canvas_*` rows for you), disconnects Google, and deletes the device's local database. Write.ai data is untouched. To delete the whole account, use Write.ai's process / Supabase Auth.
+- Settings → Your data → Delete all Daily Canvas data: calls `canvas_delete_my_data()` (all `canvas_*` rows for you), disconnects Google, and deletes the device's local database. WriteSatori data is untouched. To delete the whole account, use WriteSatori's process / Supabase Auth.
 
 ## Known limits
 

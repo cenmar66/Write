@@ -25,6 +25,6 @@ for (const [name, size, pad] of [
 const tab = svg(40).replace('<rect width="512" height="512" fill="#0f6e66"/>', '<rect width="512" height="512" rx="112" fill="#0f6e66"/>');
 await sharp(Buffer.from(tab)).resize(48, 48).png().toFile("public/satori-icons/favicon-48.png");
 writeFileSync("public/satori-icons/icon.svg", tab.trim() + "\n");
-// Next.js file convention: PromptSatori pages get this icon instead of Write.ai's.
+// Next.js file convention: PromptSatori pages get this icon instead of WriteSatori's.
 writeFileSync("src/app/satori/icon.svg", tab.trim() + "\n");
 console.log("PromptSatori icons written.");

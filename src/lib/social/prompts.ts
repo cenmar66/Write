@@ -5,7 +5,7 @@ import { LIBRARY_MORE } from "./prompt-library-more";
 const LIBRARY = [...BASE_LIBRARY, ...LIBRARY_MORE];
 
 // A library of writing prompts (idea starters), in the spirit of Typeshare's,
-// written for Write.ai. Each prompt picks a format, which sets the template and platforms.
+// written for WriteSatori. Each prompt picks a format, which sets the template and platforms.
 
 export type PromptFormat = "atomic" | "short" | "linkedin" | "thread";
 

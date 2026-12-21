@@ -2,8 +2,8 @@
 
 @AGENTS.md
 
-Write.ai is a single Next.js 16 app (App Router, TypeScript strict, Tailwind v4, Supabase) with three products:
-Write.ai (`/`), The Daily Canvas (`/canvas`, docs/canvas) and PromptSatori (`/satori`, promptsatori.com, docs/satori).
+WriteSatori is a single Next.js 16 app (App Router, TypeScript strict, Tailwind v4, Supabase) with three products:
+WriteSatori (`/`, www.writesatori.com), The Daily Canvas (`/canvas`, docs/canvas) and PromptSatori (`/satori`, promptsatori.com, docs/satori).
 
 InboxSatori moved to its own repo (`cenmar66/inboxsatori`, inboxsatori.com) on 2026-11-19. It shares this Supabase project: its tables start with `ip_` and its migrations 0012/0013 stay here in `supabase/migrations` and `setup-all.sql` so this database is rebuilt whole. Don't change `ip_*` tables from this repo; InboxSatori may insert into `canvas_tasks` (its "Send to The Daily Canvas" hand-off), so keep that table's shape compatible.
 

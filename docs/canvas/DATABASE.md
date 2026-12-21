@@ -49,7 +49,7 @@ Runs as the caller (RLS applies). For each `{table, id, patch, base}`:
 4. For each protected field in `base`: if the server value differs from `base` and from the new value, that field is skipped and reported as a conflict.
 5. Remaining fields are applied. Returns the stored row.
 
-`canvas_delete_my_data()` deletes every Daily Canvas row for the caller (Write.ai data untouched).
+`canvas_delete_my_data()` deletes every Daily Canvas row for the caller (WriteSatori data untouched).
 
 ## Tests
 
@@ -57,7 +57,7 @@ Runs as the caller (RLS applies). For each `{table, id, patch, base}`:
 
 ## Backup and restore
 
-- **Supabase backups**: Pro plans include daily backups (Database → Backups). Restoring there rolls back the whole project, including Write.ai.
+- **Supabase backups**: Pro plans include daily backups (Database → Backups). Restoring there rolls back the whole project, including WriteSatori.
 - **Your own copy**: Settings → Your data → **JSON** downloads everything (including deleted rows and the ledger). Keep it somewhere safe.
 - **Restore a single table from a JSON export** (SQL editor, as the owner): use `jsonb_populate_recordset` on the exported array, e.g.
   ```sql

@@ -32,7 +32,7 @@ const securityHeaders = [
 ];
 
 // PromptSatori's own domains (see src/lib/satori-host.ts). On them, the browser-tab icon,
-// home-screen icons and favicon are PromptSatori's, never Write.ai's.
+// home-screen icons and favicon are PromptSatori's, never WriteSatori's.
 const satoriHosts = (process.env.SATORI_HOSTS ?? "promptsatori.com,www.promptsatori.com")
   .split(",")
   .map((h) => h.trim().toLowerCase())

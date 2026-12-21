@@ -1,4 +1,4 @@
-# Write.ai
+# WriteSatori
 
 Your personal AI writing studio: an AI document editor, social post templates, publishing, and voice dictation, all in one app for laptop, tablet, and phone.
 
@@ -50,7 +50,7 @@ The installed phone app can't open email links (they open in Safari/Chrome inste
 1. Supabase → **Authentication → Emails → Magic Link**.
 2. Replace the message body with:
    ```html
-   <h2>Sign in to Write.ai</h2>
+   <h2>Sign in to WriteSatori</h2>
    <p><a href="{{ .ConfirmationURL }}">Tap here to sign in</a></p>
    <p>Or enter this code: <strong>{{ .Token }}</strong></p>
    ```
@@ -58,8 +58,8 @@ The installed phone app can't open email links (they open in Safari/Chrome inste
 
 ### 3. Google login
 
-1. Go to [console.cloud.google.com](https://console.cloud.google.com) → create a project named `Write.ai`.
-2. **APIs & Services → OAuth consent screen**: choose **External**, app name `Write.ai`, and your email for the contact fields. Under **Test users** (sometimes called **Audience**), add `cenmarf@gmail.com`. You can leave the app in "Testing" forever, since you're the only user.
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) → create a project named `WriteSatori`.
+2. **APIs & Services → OAuth consent screen**: choose **External**, app name `WriteSatori`, and your email for the contact fields. Under **Test users** (sometimes called **Audience**), add `cenmarf@gmail.com`. You can leave the app in "Testing" forever, since you're the only user.
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
    - Type: **Web application**
    - **Authorized redirect URIs**: `https://YOUR-PROJECT.supabase.co/auth/v1/callback` (use your Supabase Project URL)
@@ -106,6 +106,8 @@ Supabase → **Authentication → URL Configuration**:
 - **Redirect URLs**: add
   - `https://YOUR-APP.vercel.app/auth/callback`
   - `http://localhost:3000/auth/callback` (only needed if you run it on your computer)
+
+**Custom domain (www.writesatori.com):** the app needs no code change to run on it; sign-in and connections use whatever address you're on. When you switch, add `https://www.writesatori.com/auth/callback` (and `https://writesatori.com/auth/callback` if you serve the bare domain) to the Redirect URLs above, and add the new `.../api/connect/<platform>/callback` addresses in each social app's developer settings (Settings → Connected accounts lists them). This Supabase project is shared with InboxSatori, so keep its addresses in the list too.
 
 ### 7. Log in, then close the door
 
@@ -239,11 +241,11 @@ $$);
 1. **Make Instagram a professional account:** Instagram app → your profile → ☰ menu → **Settings and activity** → **Account type and tools** → **Switch to professional account** → choose a category → **Business** (or Creator).
 2. **Have a Facebook Page:** if you don't have one, create it at facebook.com/pages/create.
 3. **Link them:** on Facebook, open your Page → **Settings** → **Linked accounts** → **Instagram** → **Connect** and sign in to Instagram.
-4. **Create the Meta app:** go to developers.facebook.com → **My Apps** → **Create app**. Name it `Write.ai`. When asked for use cases, pick the ones for **managing your Facebook Page** and **managing content on Instagram** (Meta renames these often; choose the closest match). If asked for an app type, choose **Business**.
+4. **Create the Meta app:** go to developers.facebook.com → **My Apps** → **Create app**. Name it `WriteSatori`. When asked for use cases, pick the ones for **managing your Facebook Page** and **managing content on Instagram** (Meta renames these often; choose the closest match). If asked for an app type, choose **Business**.
 5. In the app: **App settings → Basic** → copy **App ID** and **App secret** into Vercel as `META_APP_ID` and `META_APP_SECRET`.
 6. Open **Facebook Login** (or "Facebook Login for Business") → **Settings** → under **Valid OAuth Redirect URIs** add `https://YOUR-APP.vercel.app/api/connect/meta/callback` → **Save**.
 7. Leave the app in **Development** mode. Because you're the app's admin, it works with your own Page and Instagram without Meta's App Review.
-8. Redeploy, then in Write.ai: **Settings → Connected accounts → Connect with Facebook**, approve everything, and choose your Page.
+8. Redeploy, then in WriteSatori: **Settings → Connected accounts → Connect with Facebook**, approve everything, and choose your Page.
 
 **B2. Instagram without Facebook** (optional, instead of B for Instagram):
 

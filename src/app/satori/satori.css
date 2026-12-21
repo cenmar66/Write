@@ -1,5 +1,5 @@
 /* PromptSatori: editorial studio look. Warm white / soft charcoal, deep teal accent.
-   Everything is scoped to .ps-root so the rest of Write.ai is untouched. */
+   Everything is scoped to .ps-root so the rest of WriteSatori is untouched. */
 
 /* In Tailwind's components layer so utility classes (w-auto, pl-9, …) can override. */
 @layer components {
@@ -73,7 +73,7 @@
   .ps-root[data-size="sm"] { --ps-text: 14px; }
   .ps-root[data-size="lg"] { --ps-text: 17.5px; }
 
-  /* Hide Write.ai's background decoration inside PromptSatori. */
+  /* Hide WriteSatori's background decoration inside PromptSatori. */
   .ps-root ~ .aurora, .ps-root ~ .grain { display: none; }
 
   .ps-serif { font-family: var(--font-fraunces), Georgia, serif; font-variation-settings: "opsz" 72, "SOFT" 30; letter-spacing: -0.015em; }

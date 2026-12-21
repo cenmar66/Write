@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { APP_NAME } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Write.ai",
-    short_name: "Write.ai",
+    name: APP_NAME,
+    short_name: APP_NAME,
     description: "Your personal AI writing studio.",
     start_url: "/",
     display: "standalone",

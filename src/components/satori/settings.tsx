@@ -276,7 +276,7 @@ export function SettingsPage() {
           <Trash2 size={15} aria-hidden /> Delete all PromptSatori data
         </button>
         <p className="text-xs ps-muted">
-          To delete your whole Write.ai account (sign-in included), remove the user in Supabase → Authentication; all PromptSatori rows are removed with it. See <Link className="underline" href="/satori/privacy">Privacy</Link>.
+          To delete your whole WriteSatori account (sign-in included), remove the user in Supabase → Authentication; all PromptSatori rows are removed with it. See <Link className="underline" href="/satori/privacy">Privacy</Link>.
         </p>
       </Section>
 

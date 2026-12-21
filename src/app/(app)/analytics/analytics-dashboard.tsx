@@ -292,7 +292,7 @@ function PostList({ rows }: { rows: ItemRow[] }) {
                 {i.shares !== null && <span>{compact(i.shares)} shares</span>}
                 {i.saves !== null && <span>{compact(i.saves)} saves</span>}
                 {rate !== null && <span>{(rate * 100).toFixed(1)}% engagement</span>}
-                {i.post_id && <Link href={`/posts/${i.post_id}`} className="text-ink underline underline-offset-2">Made in Write.ai</Link>}
+                {i.post_id && <Link href={`/posts/${i.post_id}`} className="text-ink underline underline-offset-2">Made in WriteSatori</Link>}
               </p>
             </div>
             {i.permalink && (
@@ -390,7 +390,7 @@ function EmptyState({ connected, syncing, onRefresh }: { connected: boolean; syn
           <p className="mt-1 text-sm text-muted">
             {connected
               ? "Tap Refresh to bring in your recent posts, views, followers and comments."
-              : "Connect Instagram, a Facebook Page or Threads, and Write.ai brings in your posts, views, followers and comments."}
+              : "Connect Instagram, a Facebook Page or Threads, and WriteSatori brings in your posts, views, followers and comments."}
           </p>
           {connected ? (
             <button onClick={onRefresh} disabled={syncing} className="bg-gradient-brand mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-white disabled:opacity-60">

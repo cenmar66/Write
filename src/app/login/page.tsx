@@ -57,7 +57,7 @@ async function SetupCheck({ searchParams }: { searchParams: SearchParams }) {
   );
 }
 
-/** Write.ai's welcome, or PromptSatori's on its own domain. */
+/** WriteSatori's welcome, or PromptSatori's on its own domain. */
 async function Hero() {
   const h = await headers();
   if (isSatoriHost(h.get("x-forwarded-host") ?? h.get("host"))) {

@@ -1,4 +1,4 @@
-// PromptSatori installs as its own app (separate from Write.ai), scoped to /satori.
+// PromptSatori installs as its own app (separate from WriteSatori), scoped to /satori.
 export function GET() {
   const manifest = {
     id: "/satori",

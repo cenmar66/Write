@@ -2,9 +2,9 @@
 
 **Describe what you want. Receive an excellent prompt. Improve it effortlessly. Save it forever. Use it anywhere.**
 
-PromptSatori is a prompt-engineering studio with its own home at **promptsatori.com** (it also opens at `/satori` on your Write.ai address). Type a plain request ("Create a marketing campaign for my construction business") and it returns a recommended prompt, three genuinely different alternatives, an explanation of why the prompt is built that way, the assumptions it made, and next steps — then lets you refine, version, test, and save it.
+PromptSatori is a prompt-engineering studio with its own home at **promptsatori.com** (it also opens at `/satori` on your WriteSatori address). Type a plain request ("Create a marketing campaign for my construction business") and it returns a recommended prompt, three genuinely different alternatives, an explanation of why the prompt is built that way, the assumptions it made, and next steps — then lets you refine, version, test, and save it.
 
-It installs as its own app on Mac, iPhone and iPad (separate icon from Write.ai).
+It installs as its own app on Mac, iPhone and iPad (separate icon from WriteSatori).
 
 | Page | What it does |
 |---|---|
@@ -21,30 +21,30 @@ More: [Architecture](ARCHITECTURE.md) · [Security & privacy](SECURITY.md) · [T
 
 ---
 
-## Setup (about 5 minutes on top of Write.ai)
+## Setup (about 5 minutes on top of WriteSatori)
 
-PromptSatori reuses Write.ai's Supabase project, login and Claude key. If Write.ai already works, you need two steps.
+PromptSatori reuses WriteSatori's Supabase project, login and Claude key. If WriteSatori already works, you need two steps.
 
 1. **Database:** Supabase → **SQL Editor → New query** → paste [`supabase/migrations/0011_promptsatori.sql`](../../supabase/migrations/0011_promptsatori.sql) → **Run**, then do the same with [`0015_satori_connectors.sql`](../../supabase/migrations/0015_satori_connectors.sql) (connected apps) and [`0016_satori_costs.sql`](../../supabase/migrations/0016_satori_costs.sql) (budgets and prices). (Or paste all of [`supabase/setup-all.sql`](../../supabase/setup-all.sql) — safe to re-run.)
 2. **Deploy** (push to the branch Vercel builds, or **Redeploy**). Open `https://YOUR-SITE/satori` and sign in.
 
-That's it — `ANTHROPIC_API_KEY` from Write.ai's setup is the generation provider.
+That's it — `ANTHROPIC_API_KEY` from WriteSatori's setup is the generation provider.
 
 ### Images, websites, web search and connected apps
 
 - **Images:** up to 4 per request, resized in your browser (which also strips hidden photo data like GPS) and sent to the AI for that request only. Works with Claude, ChatGPT and Gemini. Not saved.
 - **Websites:** up to 3 public pages. PromptSatori's server reads the page's text (no logins, no PDFs yet) and sends it as reference material. Only the address and title are kept.
 - **Web search (Testing Lab, Claude only):** Claude can run up to 5 searches per run, at about 1¢ each; the cost shows on the result.
-- **Connected apps (Testing Lab, Claude only):** in **Settings → Connected apps**, add an app's **MCP server URL** and, if it needs one, an access token or API key. Then pick it in the Lab. "What it did" on each result lists every search and app action. Tokens are encrypted with `ENCRYPTION_KEY` (already set for Write.ai) and never sent to your browser. Servers that only offer a browser login (OAuth) can't be connected yet.
+- **Connected apps (Testing Lab, Claude only):** in **Settings → Connected apps**, add an app's **MCP server URL** and, if it needs one, an access token or API key. Then pick it in the Lab. "What it did" on each result lists every search and app action. Tokens are encrypted with `ENCRYPTION_KEY` (already set for WriteSatori) and never sent to your browser. Servers that only offer a browser login (OAuth) can't be connected yet.
 
 ### Its own home: promptsatori.com
 
-PromptSatori runs from the same code and deployment as Write.ai, but on **promptsatori.com** the whole site is PromptSatori: the home page is the generator, addresses are short (`/library`, `/lab`…), the sign-in page carries PromptSatori's name, and Write.ai's pages never appear. (A fully separate app with its own repo and database can come later.)
+PromptSatori runs from the same code and deployment as WriteSatori, but on **promptsatori.com** the whole site is PromptSatori: the home page is the generator, addresses are short (`/library`, `/lab`…), the sign-in page carries PromptSatori's name, and WriteSatori's pages never appear. (A fully separate app with its own repo and database can come later.)
 
 1. **Vercel** → your project → **Settings → Domains** → add `promptsatori.com`, then `www.promptsatori.com` (let Vercel redirect www to the main one).
 2. **At your domain registrar**, add the DNS records Vercel shows you (usually an `A` record for `promptsatori.com` and a `CNAME` for `www`). Vercel turns green and issues the HTTPS certificate on its own, usually within minutes.
-3. **Supabase** → **Authentication → URL Configuration** → under **Redirect URLs** add `https://promptsatori.com/auth/callback` (and the `www` one). Keep Write.ai's Site URL as it is. Without this step, sign-in emails and Google send you back to Write.ai's address.
-4. Open **https://promptsatori.com** and sign in. Sign-in is per domain, so you sign in once here even if you're signed in to Write.ai. Same account, same data.
+3. **Supabase** → **Authentication → URL Configuration** → under **Redirect URLs** add `https://promptsatori.com/auth/callback` (and the `www` one). Keep WriteSatori's Site URL as it is. Without this step, sign-in emails and Google send you back to WriteSatori's address.
+4. Open **https://promptsatori.com** and sign in. Sign-in is per domain, so you sign in once here even if you're signed in to WriteSatori. Same account, same data.
 
 No new keys are needed. To use a different or extra domain, set `SATORI_HOSTS` (comma-separated, e.g. `promptsatori.com,www.promptsatori.com,promptsatori.app`) and redeploy.
 
@@ -92,10 +92,10 @@ NEXT_PUBLIC_SATORI_LOCAL_ONLY=1 SATORI_MOCK_PROVIDER=1 npm run dev
 
 ## Deployment
 
-Same as Write.ai: Vercel builds the repository, Supabase holds data. Checklist:
+Same as WriteSatori: Vercel builds the repository, Supabase holds data. Checklist:
 
 1. Migration `0011` run in Supabase.
-2. `ANTHROPIC_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ALLOWED_EMAIL` set (already true for Write.ai).
+2. `ANTHROPIC_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ALLOWED_EMAIL` set (already true for WriteSatori).
 3. Optional limits/providers above. Redeploy after changing variables.
 4. AI routes declare `maxDuration = 300` (seconds); thorough generations with the largest models can take 30–90 s. Check that your Vercel plan allows functions this long; if generations time out, pick a faster model in Settings → AI providers.
 5. Visit `/satori`, check **Settings → AI providers** shows Claude as connected.

@@ -143,7 +143,7 @@ export function DocsBrowser() {
           <p className="mt-1 text-muted">{trashView
               ? "Deleted documents wait here until you empty the trash."
               : pubView
-                ? "Live on Substack, or marked published by you. Write.ai checks Substack for you."
+                ? "Live on Substack, or marked published by you. WriteSatori checks Substack for you."
                 : draftsView
                   ? "Everything you haven’t published yet."
                   : "Everything you’ve written, in one place."}

@@ -654,7 +654,7 @@ function DataCard() {
           Delete all Daily Canvas data
         </p>
         <p className="mb-2 text-xs" style={{ color: "var(--dc-muted)" }}>
-          Removes every planner record from the cloud and this device, and disconnects Google. Your Write.ai documents aren&apos;t touched. Export first if you might want it back. Type DELETE to confirm.
+          Removes every planner record from the cloud and this device, and disconnects Google. Your WriteSatori documents aren&apos;t touched. Export first if you might want it back. Type DELETE to confirm.
         </p>
         <div className="flex gap-2">
           <input className="dc-field w-32" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-label="Type DELETE to confirm" />

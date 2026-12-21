@@ -1,4 +1,4 @@
-// The Daily Canvas has its own installable app (separate from Write.ai), scoped to /canvas.
+// The Daily Canvas has its own installable app (separate from WriteSatori), scoped to /canvas.
 export function GET() {
   const manifest = {
     id: "/canvas",

@@ -3,7 +3,7 @@
 // Dictation for the generator. Two engines:
 //  • Browser speech recognition (Web Speech API) when available. The browser vendor may
 //    process audio on its servers (Chrome → Google, Safari → Apple). We store nothing.
-//  • Fallback: Deepgram live transcription through Write.ai's existing token route, only
+//  • Fallback: Deepgram live transcription through WriteSatori's existing token route, only
 //    after the person agrees, and only if DEEPGRAM_API_KEY is configured.
 // Raw audio is never stored. The transcript is always shown for review/editing first.
 import { Mic, Square } from "lucide-react";

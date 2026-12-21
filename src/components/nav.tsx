@@ -22,6 +22,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "./logo";
+import { APP_NAME } from "@/lib/brand";
 
 /** Phone tab bar. */
 export const NAV = [
@@ -104,11 +105,11 @@ function SidebarView({ isActive }: { isActive: (href: string) => boolean }) {
   return (
     <aside data-chrome className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line bg-bg print:hidden md:flex">
       <div className="flex h-full flex-col overflow-y-auto px-3 py-4">
-        <Link href="/" className="flex items-center gap-2.5 px-2 pb-4" title="Write.ai">
+        <Link href="/" className="flex items-center gap-2.5 px-2 pb-4" title={APP_NAME}>
           <Logo size={28} />
           <span className="min-w-0 flex-1">
             <span className="block font-display text-[17px] leading-tight tracking-tight">
-              Write<span className="text-gradient">.ai</span>
+              Write<span className="text-gradient">Satori</span>
             </span>
             <span className="block truncate text-xs text-muted">{email || " "}</span>
           </span>

@@ -1,4 +1,5 @@
 import { authenticate } from "@/lib/access-tokens";
+import { APP_NAME } from "@/lib/brand";
 
 /** A quick "is my code working?" check that also lists what the API can do. */
 export async function GET(request: Request) {
@@ -6,7 +7,7 @@ export async function GET(request: Request) {
   if ("denied" in auth) return auth.denied;
   return Response.json({
     ok: true,
-    app: "Write.ai",
+    app: APP_NAME,
     access: auth.scope === "write" ? "read and write" : "read only",
     endpoints: {
       "GET /api/v1/documents?q=&limit=": "List or search your documents (newest first).",

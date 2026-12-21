@@ -1,6 +1,6 @@
 // Domains that are PromptSatori's own home (comma-separated; override with SATORI_HOSTS
 // in Vercel). On these hosts the site IS PromptSatori: "/" shows the generator, short
-// paths like "/library" work, and Write.ai's pages are never shown.
+// paths like "/library" work, and WriteSatori's pages are never shown.
 const SATORI_HOSTS = (process.env.SATORI_HOSTS ?? "promptsatori.com,www.promptsatori.com")
   .split(",")
   .map((h) => h.trim().toLowerCase())
@@ -15,7 +15,7 @@ const PASS_THROUGH = ["/satori", "/api/", "/login", "/auth/", "/_next/", "/sator
 
 /**
  * For a PromptSatori host: the internal path to serve, or null to serve the path as-is.
- * "/" -> "/satori", "/library" -> "/satori/library"; anything else of Write.ai's
+ * "/" -> "/satori", "/library" -> "/satori/library"; anything else of WriteSatori's
  * (e.g. "/docs") becomes "/satori/docs", which is a PromptSatori "not found".
  */
 export function satoriPath(pathname: string): string | null {

@@ -1,7 +1,7 @@
 import type { PromptFormat } from "./prompts";
 
 // The larger prompt library, organized into sections and packs.
-// The structure follows the kinds of packs found in popular writing tools; every name and prompt is original to Write.ai.
+// The structure follows the kinds of packs found in popular writing tools; every name and prompt is original to WriteSatori.
 
 export type LibraryRow = [title: string, prompt: string, format: PromptFormat];
 export type LibraryPack = { name: string; emoji: string; description: string; rows: LibraryRow[] };

@@ -3,7 +3,7 @@
 // Dictation for every text field. Two engines:
 //  • "browser": the Web Speech API (Chrome, Edge, Safari on macOS/iOS). Safari may send
 //    audio to Apple for recognition; Chrome sends it to Google. Nothing is stored by us.
-//  • "cloud": Deepgram via Write.ai's existing token route, for browsers without the
+//  • "cloud": Deepgram via WriteSatori's existing token route, for browsers without the
 //    Web Speech API (for example some iPhone home-screen apps). Audio streams to
 //    Deepgram for transcription; it is not saved by this app. Used only after the
 //    person has agreed to it on this device.

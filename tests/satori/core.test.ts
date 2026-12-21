@@ -230,12 +230,12 @@ describe("PromptSatori's own domain", () => {
     expect(isSatoriHost("write-ai.vercel.app")).toBe(false);
     expect(isSatoriHost(null)).toBe(false);
   });
-  it("maps clean addresses to PromptSatori and never shows Write.ai pages", async () => {
+  it("maps clean addresses to PromptSatori and never shows WriteSatori pages", async () => {
     const { satoriPath } = await import("@/lib/satori-host");
     expect(satoriPath("/")).toBe("/satori");
     expect(satoriPath("/library")).toBe("/satori/library");
     expect(satoriPath("/library/abc")).toBe("/satori/library/abc");
-    expect(satoriPath("/docs")).toBe("/satori/docs"); // Write.ai page -> PromptSatori 404
+    expect(satoriPath("/docs")).toBe("/satori/docs"); // WriteSatori page -> PromptSatori 404
     for (const shared of ["/satori", "/satori/lab", "/api/satori/status", "/login", "/auth/callback", "/_next/static/x.js", "/satori-sw.js"]) expect(satoriPath(shared)).toBeNull();
     expect(satoriPath("/satorix")).toBe("/satori/satorix");
   });

@@ -2,7 +2,7 @@ import type { LibrarySection } from "./prompt-library";
 
 // More packs for the prompt library: the pack types from the template catalog that the
 // first library didn't cover yet. Same rules: the structure follows familiar pack types,
-// and every pack name, title and prompt is written for Write.ai.
+// and every pack name, title and prompt is written for WriteSatori.
 
 export const LIBRARY_MORE: LibrarySection[] = [
   {

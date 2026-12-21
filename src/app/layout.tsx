@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Caveat, DM_Serif_Display, Fraunces, Inter, Montserrat, Playfair_Display, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({
@@ -18,9 +19,9 @@ const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: [
 const fontVars = [inter, fraunces, playfair, dmSerif, montserrat, grotesk, caveat].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "Write.ai",
-  description: "Your personal AI writing studio.",
-  appleWebApp: { capable: true, title: "Write.ai", statusBarStyle: "black-translucent" },
+  title: APP_NAME,
+  description: APP_DESCRIPTION,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
