@@ -63,6 +63,8 @@ declare t text;
 begin
   foreach t in array array['social_items', 'social_comments', 'social_account_stats'] loop
     execute format('alter table public.%I enable row level security', t);
+    -- After 0018 these tables are members-only: don't add a looser policy back.
+    if exists (select 1 from pg_policies where schemaname = 'public' and tablename = t and policyname = 'members only') then continue; end if;
     execute format('drop policy if exists "owner only" on public.%I', t);
     execute format(
       'create policy "owner only" on public.%I for all to authenticated

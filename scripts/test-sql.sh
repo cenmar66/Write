@@ -40,3 +40,13 @@ APSQL=(psql -X -q -h "$DIR" -p "$PORT" -U postgres -d analytics_test -v ON_ERROR
 "${APSQL[@]}" -f "$ROOT/supabase/migrations/0017_document_published.sql"
 "${APSQL[@]}" -f "$ROOT/supabase/migrations/0017_document_published.sql" 2>/dev/null  # must be re-runnable
 "${APSQL[@]}" -f "$ROOT/supabase/tests/published.test.sql"
+# WriteSatori members-only (0018): owner keeps access, a shared-database stranger is kept out,
+# and re-running older updates afterwards doesn't loosen anything.
+"${APSQL[@]}" -f "$ROOT/supabase/tests/storage-shim.sql"
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0009_prompt_packs.sql"
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0018_writesatori_members.sql"
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0018_writesatori_members.sql" 2>/dev/null  # must be re-runnable
+"${APSQL[@]}" -f "$ROOT/supabase/tests/members.test.sql"
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0009_prompt_packs.sql" 2>/dev/null
+"${APSQL[@]}" -f "$ROOT/supabase/migrations/0014_post_folders_analytics.sql" 2>/dev/null
+"${APSQL[@]}" -f "$ROOT/supabase/tests/members-rerun.test.sql"

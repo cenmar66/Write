@@ -109,6 +109,10 @@ Supabase → **Authentication → URL Configuration**:
 
 **Custom domain (www.writesatori.com):** the app needs no code change to run on it; sign-in and connections use whatever address you're on. When you switch, add `https://www.writesatori.com/auth/callback` (and `https://writesatori.com/auth/callback` if you serve the bare domain) to the Redirect URLs above, and add the new `.../api/connect/<platform>/callback` addresses in each social app's developer settings (Settings → Connected accounts lists them). This Supabase project is shared with InboxSatori, so keep its addresses in the list too.
 
+### Who can use WriteSatori
+
+This Supabase project is shared with InboxSatori, so sign-ups stay open. WriteSatori keeps everyone else out in two layers: the app only lets in `ALLOWED_EMAIL`, and the database only lets WriteSatori members (table `write_members`) touch WriteSatori's tables and media uploads (update 0018). You're added automatically by email. To add someone else later, run in the SQL Editor: `insert into public.write_members (user_id) select id from auth.users where email = 'them@example.com';` (they'd also need to pass `ALLOWED_EMAIL`).
+
 ### 7. Log in, then close the door
 
 1. Open your Vercel address and sign in with Google (or email).

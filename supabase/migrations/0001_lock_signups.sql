@@ -1,3 +1,5 @@
+-- NOTE (2026-12): the database is now shared with InboxSatori, which needs sign-ups.
+-- Don't re-run this file there; WriteSatori is restricted by its member list (0018) instead.
 -- Write.ai is a single-user app. This blocks every sign-up except the owner's,
 -- at the database level, no matter how someone tries to get in.
 create or replace function public.only_owner_can_sign_up()

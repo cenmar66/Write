@@ -21,6 +21,6 @@ export async function GET(request: Request) {
     return toLogin("auth_failed", error.message);
   }
   if (isAllowed(data.user?.email)) return NextResponse.redirect(`${origin}/`);
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" }); // only here: the shared account stays signed in to InboxSatori
   return toLogin("not_allowed", process.env.ALLOWED_EMAIL ? `Signed in as ${data.user?.email ?? "unknown"}.` : "ALLOWED_EMAIL isn't set in Vercel.");
 }

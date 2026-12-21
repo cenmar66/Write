@@ -56,7 +56,7 @@ export async function updateSession(request: NextRequest, rewriteTo: string | nu
   };
 
   if (data?.claims && !isAllowed(email)) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" }); // only here: the shared account stays signed in to InboxSatori
     return isPublic ? response : redirectTo("/login", "not_allowed");
   }
   if (!data?.claims && !isPublic) {
