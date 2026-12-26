@@ -295,7 +295,8 @@ Pick the model in **Settings → AI model**, or tap the little model name in the
 | Claude Opus 5.5 | Last generation's flagship | ~2¢ per edit |
 | Claude Sonnet 5.5 | Fast and sharp, half the price | ~1¢ per edit |
 | Claude Haiku 5.5 | Quick fixes, cheapest | a fraction of a cent |
-| Claude Fable 5.1 | Anthropic's most capable, premium price | ~5¢ per edit |
+| Claude Fable 5.2 | Anthropic's most capable, premium price | ~4¢ per edit |
+| Claude Fable 5.1 | Previous most-capable model, premium price | ~5¢ per edit |
 
 If your Claude account can't use a model, the AI shows a plain message and you can switch to another one.
 

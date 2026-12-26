@@ -6,6 +6,7 @@ import type { Usage } from "./providers/types";
 export type Price = { input: number; output: number };
 export type UserPrices = Record<string, Price>;
 const BUILT_IN: Record<string, Price> = {
+  "anthropic:claude-fable-5-2": { input: 8, output: 40 },
   "anthropic:claude-fable-5-1": { input: 10, output: 50 },
   "anthropic:claude-opus-5-6": { input: 4, output: 20 },
   "anthropic:claude-sonnet-5-6": { input: 2, output: 10 },
