@@ -297,7 +297,9 @@ Pick the model in **Settings → AI model**, or tap the little model name in the
 
 If your Claude account can't use a model, the AI shows a plain message and you can switch to another one.
 
-**Local AI (later):** the app talks to AI through "providers" (`src/lib/ai/providers/`). Claude is one provider. A local model becomes a second provider file plus an entry in `src/lib/ai/models.ts`, and nothing else changes. One thing to know ahead of time: the app runs on Vercel's servers, so a model on your own computer has to be reachable from the internet (for example through a secure tunnel), or you run the app on that computer.
+**More providers:** add a server-side API key and that provider's models appear in the same picker, fetched live from the provider — no model list to maintain. Supported: OpenAI (`OPENAI_API_KEY`), DeepSeek (`DEEPSEEK_API_KEY`), Sakana Fugu (`SAKANA_API_KEY`) and Moonshot/Kimi (`MOONSHOT_API_KEY`). All four speak the OpenAI chat-completions shape, so one adapter (`src/lib/ai/providers/openai-compatible.ts`) serves them; Claude keeps its own provider.
+
+**Local AI:** Settings also keeps named local endpoints (presets: Spark Ollama, Spark llama-server, Mac local — add, rename or remove your own). Each endpoint is asked which models it serves, so any model you pull into Ollama, llama-server or LM Studio — open-weight Kimi included — appears on its own, no code change. One thing to know: the app runs on Vercel's servers, so a model on your own computer has to be reachable from the internet (for example through a secure tunnel), or you run the app on that computer.
 
 ---
 

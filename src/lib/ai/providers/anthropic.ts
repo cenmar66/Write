@@ -7,7 +7,7 @@ const client = new Anthropic();
 export const anthropicProvider: Provider = {
   async *streamText({ model, system, messages, effort, maxTokens }: TextRequest) {
     const stream = client.beta.messages.stream({
-      model: model.id,
+      model: model.modelId,
       max_tokens: maxTokens,
       output_config: { effort },
       // If a safety check declines, the API retries on a recommended model.
@@ -31,7 +31,7 @@ export const anthropicProvider: Provider = {
 
   async generateJson({ model, system, messages, effort, maxTokens }, schema) {
     const response = await client.beta.messages.create({
-      model: model.id,
+      model: model.modelId,
       max_tokens: maxTokens,
       output_config: { effort, format: { type: "json_schema", schema } },
       ...(model.serverFallback

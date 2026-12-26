@@ -1,4 +1,4 @@
--- WriteSatori: the whole database in one go (updates 0001 to 0018; 0010 is The Daily Canvas, 0011 is PromptSatori, 0012 is InboxSatori, 0013 its background sync, 0015 is PromptSatori connected apps, 0016 PromptSatori budgets and prices).
+-- WriteSatori: the whole database in one go (updates 0001 to 0019; 0010 is The Daily Canvas, 0011 is PromptSatori, 0012 is InboxSatori, 0013 its background sync, 0015 is PromptSatori connected apps, 0016 PromptSatori budgets and prices).
 -- Safe to run any number of times: it only adds what's missing and never deletes your data.
 -- Paste all of it into Supabase > SQL Editor > New query, then click Run.
 
@@ -2050,3 +2050,9 @@ begin
   create policy "writesatori media deletes" on storage.objects for delete to authenticated
     using (bucket_id = 'media' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.is_write_member()));
 end $$;
+
+-- 0019: local AI endpoints -------------------------------------------------------
+-- Named local model servers (Ollama, llama-server, ...) kept per user. NULL means
+-- "never set" and the app uses its presets; an empty array keeps no endpoints.
+alter table public.user_settings
+  add column if not exists ai_local_endpoints jsonb;

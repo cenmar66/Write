@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAllowed } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { DEFAULT_MODEL, findModel, type ModelOption } from "./models";
+import { DEFAULT_MODEL, discoveredModel, findModel, MODELS, normalizeLocalEndpoints, parseSelectionId, type LocalEndpoint, type ModelOption } from "./models";
+import { providerBaseUrl } from "./catalog";
 import { formatVoice, normalizeProfile } from "./voice";
 import { PROVIDERS } from "./providers";
 import type { TextRequest } from "./providers/types";
@@ -24,15 +25,35 @@ export async function requireOwner(): Promise<{ supabase: SupabaseClient } | { d
  * Style order: the one you picked for this request, then the document's style, then your default style.
  * Pass styleId "none" to write with no style.
  */
+/**
+ * Turns the stored selection string back into a full model, without asking
+ * any provider what's available: cloud providers resolve to their configured
+ * address, local models to the endpoint the user saved. A selection whose
+ * endpoint was removed falls back to the default Claude model.
+ */
+export function resolveModel(rawId: string | null | undefined, endpoints: LocalEndpoint[]): ModelOption {
+  const id = rawId ?? DEFAULT_MODEL;
+  const known = MODELS.find((m) => m.id === id);
+  if (known) return known;
+  const parsed = parseSelectionId(id);
+  if (parsed?.provider === "local") {
+    const endpoint = endpoints.find((e) => e.id === parsed.endpointId);
+    if (endpoint) return discoveredModel("local", parsed.modelId, endpoint, endpoint.baseUrl);
+  } else if (parsed) {
+    return discoveredModel(parsed.provider, parsed.modelId, undefined, providerBaseUrl(parsed.provider));
+  }
+  return findModel(id);
+}
+
 export async function loadAiSettings(
   supabase: SupabaseClient,
   opts: { styleId?: string | null; documentId?: string | null } = {},
 ): Promise<{ model: ModelOption; voice: string }> {
   const { data } = await supabase
     .from("user_settings")
-    .select("ai_model,voice_enabled,voice_profile")
+    .select("ai_model,voice_enabled,voice_profile,ai_local_endpoints")
     .maybeSingle();
-  const model = findModel(data?.ai_model ?? process.env.AI_MODEL ?? DEFAULT_MODEL);
+  const model = resolveModel(data?.ai_model ?? process.env.AI_MODEL ?? DEFAULT_MODEL, normalizeLocalEndpoints(data?.ai_local_endpoints));
   // The global switch turns styles off, unless you picked one for this request.
   if (opts.styleId === "none" || (!(data?.voice_enabled ?? true) && !opts.styleId)) return { model, voice: "" };
 
