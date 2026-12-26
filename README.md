@@ -290,7 +290,9 @@ Pick the model in **Settings → AI model**, or tap the little model name in the
 
 | Model | Best for | Rough cost |
 |---|---|---|
-| Claude Opus 5.5 (default) | Best all-round writing | ~2¢ per edit |
+| Claude Opus 5.6 (default) | Best all-round writing | ~2¢ per edit |
+| Claude Sonnet 5.6 | Fast and sharp, half the price | ~1¢ per edit |
+| Claude Opus 5.5 | Last generation's flagship | ~2¢ per edit |
 | Claude Sonnet 5.5 | Fast and sharp, half the price | ~1¢ per edit |
 | Claude Haiku 5.5 | Quick fixes, cheapest | a fraction of a cent |
 | Claude Fable 5.1 | Anthropic's most capable, premium price | ~5¢ per edit |

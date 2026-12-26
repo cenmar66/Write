@@ -37,7 +37,7 @@ describe("selection ids", () => {
     expect(m.provider).toBe("deepseek");
     expect(m.modelId).toBe("deepseek-chat");
     expect(findModel("claude-sonnet-5-5").provider).toBe("anthropic");
-    expect(findModel("garbage").id).toBe("claude-opus-5-5");
+    expect(findModel("garbage").id).toBe("claude-opus-5-6");
   });
 });
 

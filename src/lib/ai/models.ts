@@ -7,7 +7,7 @@
 // lists below only when a provider can't be reached.
 //
 // A picked model is stored as one string (user_settings.ai_model):
-//   Claude:        "claude-opus-5-5"            (the model id itself)
+//   Claude:        "claude-opus-5-6"            (the model id itself)
 //   Cloud:         "openai::gpt-5.4"            (provider::model)
 //   Local:         "local::spark-ollama::qwen3-vl:32b"  (local::endpoint::model)
 // Model ids may contain single colons (Ollama tags do), so "::" is the separator.
@@ -44,12 +44,32 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
 
 export const MODELS: ModelOption[] = [
   {
+    id: "claude-opus-5-6",
+    modelId: "claude-opus-5-6",
+    provider: "anthropic",
+    label: "Claude Opus 5.6",
+    short: "Opus",
+    blurb: "Best all-round writer. The default.",
+    cost: "~2¢ per edit",
+    serverFallback: true,
+  },
+  {
+    id: "claude-sonnet-5-6",
+    modelId: "claude-sonnet-5-6",
+    provider: "anthropic",
+    label: "Claude Sonnet 5.6",
+    short: "Sonnet",
+    blurb: "Fast and sharp at half the price.",
+    cost: "~1¢ per edit",
+    serverFallback: true,
+  },
+  {
     id: "claude-opus-5-5",
     modelId: "claude-opus-5-5",
     provider: "anthropic",
     label: "Claude Opus 5.5",
     short: "Opus",
-    blurb: "Best all-round writer. The default.",
+    blurb: "Last generation's flagship writer.",
     cost: "~2¢ per edit",
     serverFallback: true,
   },
@@ -85,7 +105,7 @@ export const MODELS: ModelOption[] = [
   },
 ];
 
-export const DEFAULT_MODEL = "claude-opus-5-5";
+export const DEFAULT_MODEL = "claude-opus-5-6";
 
 // ---- Cloud providers (all OpenAI-compatible) --------------------------------
 
